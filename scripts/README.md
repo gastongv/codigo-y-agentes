@@ -17,6 +17,8 @@ Son los scripts tal como se usaron en videos reales, con cambios mínimos. No so
 | `davinci/` | `armar.py` | Corta el render en planos, separa los audios, escribe el `.srt` y mezcla el video final | [Línea de tiempo para DaVinci](https://gastongv.github.io/codigo-y-agentes/recetas/davinci-otio/) |
 | `davinci/` | `otio_final.py` | Agrega las pistas de música y efectos al `.otio` | Ídem |
 | `entrega/` | `liviano.sh`, `achicar.sh` | Versión liviana en dos pasadas | [Calidad y entrega](https://gastongv.github.io/codigo-y-agentes/recetas/entrega/) |
+| `efectos/` | `lluvia.py` | Lluvia, relámpago y trueno sobre una filmación | [Efectos con código](https://gastongv.github.io/codigo-y-agentes/recetas/efectos/) |
+| `efectos/particulas/` | `index.html`, `render.py` | Diez mil puntos que forman palabras, y su captura a video | Ídem |
 | `windows/` | `bajo.ps1` | Corre un comando con prioridad baja | [Cuidar la PC](https://gastongv.github.io/codigo-y-agentes/recetas/rendimiento/) |
 
 Los `.sh` están escritos para Git Bash en Windows: la primera pasada de ffmpeg descarta la salida en `NUL`. En Linux o macOS, cambiarlo por `/dev/null`.

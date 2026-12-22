@@ -56,6 +56,8 @@ flowchart LR
 | Un spot con imagen real | [Filmación real de archivo](recetas/filmacion-real.md) |
 | Mostrar tu aplicación en un comercial | [Producto en pantalla](recetas/producto-en-pantalla.md) |
 | Que suene bien en redes | [Música, efectos y mezcla](recetas/audio.md) |
+| Un efecto llamativo sin programa de edición | [Efectos con código](recetas/efectos.md) |
+| Que una IA revise tu video | [Revisar un video con IA](recetas/revisar-con-ia.md) |
 | Resolver un error puntual | [Problemas conocidos](problemas.md) |
 
 ## Qué hay en el repositorio

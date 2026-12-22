@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 10.000 partículas que forman palabras. Three.js (Points + ShaderMaterial). El cuadro sale de window.ir(segundos): sin azar ni reloj, siempre igual.
+     Abrilo en el navegador. Tu nombre: index.html?palabras=HOLA,TU NOMBRE,CÓDIGO,*  (hasta 4; "*" es el símbolo del canal) -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=block">
+<style>body{margin:0;background:#0d1420;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+const W = 1080, H = 1920, N = 10000;
+const Q = new URLSearchParams(location.search);
+const PASOS = (Q.get("palabras") || "HOLA,MUNDO,CÓDIGO,*").split(",");               // "*" = símbolo del canal
+const LLEGA = (Q.get("llega") || "1.2,3,4.6,6.4").split(",").map(Number);                           // segundo en que empieza a formarse cada una
+const COL = [0xf97362, 0x5b8cff, 0xfbbf24, 0xf7f3ea].map((c) => new THREE.Color(c));
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setClearColor(0x0d1420); document.body.append(r.domElement);
+const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 1, 6000); cam.position.z = 2640;
+
+// azar con semilla: cada render da los mismos puntos
+let sem = 7; const az = () => ((sem = (sem * 16807) % 2147483647) - 1) / 2147483646;
+
+// una palabra -> N puntos: se escribe en un canvas y se eligen píxeles pintados
+function puntos(txt) {
+  const c = document.createElement("canvas"); c.width = W; c.height = 700; const g = c.getContext("2d", { willReadFrequently: true });
+  if (txt === "*") [["#f00", 250, 90, 250], ["#0f0", 250, 290, 540], ["#00f", 250, 490, 250]].forEach(([f, x, y, w]) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, 128, 64); g.fill(); });
+  else { let s = 420; do g.font = `800 ${(s -= 6)}px Sora`; while (g.measureText(txt).width > 940); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(txt, W / 2, 360); }
+  const d = g.getImageData(0, 0, W, 700).data, ok = []; for (let i = 0; i < W * 700; i++) if (d[i * 4 + 3] > 140) ok.push(i);
+  const p = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const k = ok[(az() * ok.length) | 0], x = k % W, y = (k / W) | 0;
+    p.set([x - W / 2 + az(), 350 - y + 60 + az(), (az() - .5) * 60], i * 3);
+    const c = txt === "*" ? (d[k * 4] ? COL[0] : d[k * 4 + 1] ? COL[1] : COL[2]) : (x < W / 2 ? COL[0].clone().lerp(COL[2], x / W * 2) : COL[2].clone().lerp(COL[1], x / W * 2 - 1)); col.set([c.r, c.g, c.b], i * 3); }
+  return { p, col };
+}
+await document.fonts.load("800 100px Sora", PASOS.join(""));
+const F = PASOS.map(puntos), geo = new THREE.BufferGeometry(), rnd = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) rnd[i] = az();
+geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setAttribute("rnd", new THREE.BufferAttribute(rnd, 4));
+F.forEach((f, i) => { geo.setAttribute("p" + i, new THREE.BufferAttribute(f.p, 3)); geo.setAttribute("c" + i, new THREE.BufferAttribute(f.col, 3)); });
+const mat = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, llega: { value: LLEGA } },
+  vertexShader: `
+    attribute vec4 rnd; attribute vec3 p0,p1,p2,p3,c0,c1,c2,c3; uniform float t; uniform float llega[4]; varying vec3 vC; varying float vA;
+    vec3 nube(float s){ // galaxia que gira
+      float a=rnd.x*6.2832+s*(.25+.5*rnd.y)*(rnd.z>.5?1.:.7), R=180.+820.*sqrt(rnd.y);
+      return vec3(cos(a)*R*.75, sin(a)*R*.95+sin(s*1.3+rnd.w*20.)*40., (rnd.z-.5)*900.); }
+    float paso(float ini){ float x=clamp((t-ini-rnd.w*.45)/.75,0.,1.); return 1.-pow(1.-x,4.); }
+    void main(){
+      vec3 q=nube(t); vC=mix(vec3(.36,.55,1.),vec3(.98,.45,.38),step(.7,rnd.w)); float orden=0.;
+      vec3 P[4]; P[0]=p0;P[1]=p1;P[2]=p2;P[3]=p3; vec3 K[4]; K[0]=c0;K[1]=c1;K[2]=c2;K[3]=c3;
+      for(int i=0;i<4;i++){ float k=paso(llega[i]); vec3 obj=P[i]+vec3(sin(t*3.+rnd.x*40.),cos(t*2.6+rnd.y*40.),0.)*2.2;
+        float arco=sin(k*3.14159); float g=rnd.x*6.2832; vec3 d=vec3(cos(g),sin(g)*1.25,(rnd.z-.5)*1.5)*(i==0?120.:620.)*sqrt(rnd.y)*arco;   // el viaje no es recto
+        q=mix(q,obj,k)+d; vC=mix(vC,K[i],k); orden=mix(orden*(1.-arco),1.,k); }
+      vec4 mv=modelViewMatrix*vec4(q,1.); gl_Position=projectionMatrix*mv;
+      gl_PointSize=(mix(9.,5.2,orden)+rnd.z*4.)*2640./-mv.z; vA=mix(.55,.9,orden); }`,
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.12,d); gl_FragColor=vec4(vC,a*vA); }`,
+});
+const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; esc.add(pts);
+window.ir = (t) => { mat.uniforms.t.value = t; pts.rotation.y = Math.sin(t * .8) * .22; pts.rotation.x = Math.sin(t * .6) * .07; r.render(esc, cam); };
+window.ir(0); window.listo = true;
+if (!location.search.includes("cap")) { const t0 = performance.now(); (function b() { window.ir(((performance.now() - t0) / 1000) % 8.5); requestAnimationFrame(b); })(); }
+</script>

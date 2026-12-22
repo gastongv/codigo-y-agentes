@@ -8,6 +8,7 @@ Recetas para producir videos publicitarios desde una PC, con HTML, ffmpeg y herr
 
 | Sección | Qué cubre |
 | --- | --- |
+| [Cortos](docs/cortos/index.md) | Los videos de [@codigoyagentes](https://www.tiktok.com/@codigoyagentes), cada uno con su explicación |
 | [Herramientas](docs/herramientas.md) | Qué se usa para imagen, audio y filmación |
 | [Instalación en Windows](docs/instalacion-windows.md) | Puesta en marcha y tropiezos de Windows |
 | [Flujo de trabajo](docs/flujo.md) | Del guion a la entrega |
@@ -20,6 +21,8 @@ Recetas para producir videos publicitarios desde una PC, con HTML, ffmpeg y herr
 | [Producto en pantalla](docs/recetas/producto-en-pantalla.md) | Capturas reales de una aplicación |
 | [Spot tipográfico](docs/recetas/tipografico.md) | Texto sincronizado con la música |
 | [Explicadores](docs/recetas/explicadores.md) | Método de plan y reglas visuales |
+| [Efectos con código](docs/recetas/efectos.md) | Lluvia con Python y partículas con Three.js |
+| [Revisar un video con IA](docs/recetas/revisar-con-ia.md) | Cómo comprobar lo que dice |
 | [Línea de tiempo para DaVinci](docs/recetas/davinci-otio.md) | Entrega editable en `.otio` |
 | [Calidad y entrega](docs/recetas/entrega.md) | Formatos y versión liviana |
 | [Cuidar la PC](docs/recetas/rendimiento.md) | Prioridad baja y límites de hilos |
