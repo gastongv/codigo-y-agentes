@@ -2,3 +2,4 @@ site/
 .venv/
 __pycache__/
 .env
+scripts/efectos/da2.onnx

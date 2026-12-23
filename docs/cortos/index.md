@@ -46,7 +46,7 @@ El más nuevo está primero.
 
 **El paso a paso:** [Efectos con código](../recetas/efectos.md). Probalo con tu nombre: [`scripts/efectos/particulas`](https://github.com/gastongv/codigo-y-agentes/tree/main/scripts/efectos/particulas).
 
-## 09 · Hice llover en un día de sol
+## 09 · Hice llover donde no llovía
 
 <div class="galeria" markdown>
 
@@ -56,11 +56,11 @@ El más nuevo está primero.
 
 </div>
 
-**Qué se hace.** Una tormenta sobre una filmación de sol: nube, lluvia, relámpago y trueno.
+**Qué se hace.** Una tormenta en un callejón seco: lluvia, charcos con reflejo, relámpago y trueno.
 
-**Con qué.** Python, con NumPy y Pillow. El sonido también es sintético.
+**Con qué.** Python, con NumPy y OpenCV, y [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), una IA gratuita que mide distancias. El sonido también es sintético.
 
-**Por qué.** Cada gota es una función del tiempo: los cuadros se calculan en paralelo y no hace falta un programa de efectos.
+**Por qué.** Con la distancia de cada cosa, las paredes tapan las gotas y el piso refleja. Sin eso, la lluvia parece pegada.
 
 **Dónde sirve.** En intros, historias y para cambiar el clima de un plano.
 
