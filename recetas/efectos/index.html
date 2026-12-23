@@ -825,10 +825,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#lluvia-en-un-dia-de-sol" class="md-nav__link">
+  <a href="#lluvia-donde-no-llovia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lluvia en un día de sol
+        Lluvia donde no llovía
       
     </span>
   </a>
@@ -1170,10 +1170,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#lluvia-en-un-dia-de-sol" class="md-nav__link">
+  <a href="#lluvia-donde-no-llovia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lluvia en un día de sol
+        Lluvia donde no llovía
       
     </span>
   </a>
@@ -1217,59 +1217,51 @@
 
 
 <h1 id="efectos-con-codigo">Efectos con código<a class="headerlink" href="#efectos-con-codigo" title="Permanent link">&para;</a></h1>
-<p>Dos efectos que no necesitan programa de edición: lluvia sobre una filmación de sol, con Python, y diez mil puntos que forman palabras, con Three.js.</p>
+<p>Dos efectos que no necesitan programa de edición: lluvia en un callejón seco, con Python, y diez mil puntos que forman palabras, con Three.js.</p>
 <p>Los dos siguen la misma regla: <strong>cada elemento es una función del tiempo</strong>. Dado un segundo, se sabe dónde está cada gota o cada punto, sin mirar el cuadro anterior. Por eso los cuadros se pueden calcular en paralelo y el resultado es siempre el mismo.</p>
-<h2 id="lluvia-en-un-dia-de-sol">Lluvia en un día de sol<a class="headerlink" href="#lluvia-en-un-dia-de-sol" title="Permanent link">&para;</a></h2>
+<h2 id="lluvia-donde-no-llovia">Lluvia donde no llovía<a class="headerlink" href="#lluvia-donde-no-llovia" title="Permanent link">&para;</a></h2>
 <div class="galeria">
 <figure>
 <video controls="controls" poster="../../media/cuadros/mira-lluvia.jpg" preload="none" src="../../media/video/mira-lluvia.mp4"></video>
 </figure>
 </div>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>pillow<span class="w"> </span>scipy
-python<span class="w"> </span>scripts/efectos/lluvia.py<span class="w"> </span>plaza.mp4<span class="w"> </span>tormenta.mp4<span class="w"> </span>--dura<span class="w"> </span><span class="m">8</span><span class="w"> </span>--inicio<span class="w"> </span><span class="m">2</span><span class="w"> </span>--centro<span class="w"> </span><span class="m">0</span>.42
+<p>La imagen es un cuadro de <a href="https://mixkit.co/free-stock-video/narrow-and-old-alley-in-venice-4600/">este clip libre de Mixkit</a> (bajar en 1080p):</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>opencv-python<span class="w"> </span>scipy<span class="w"> </span>onnxruntime
+ffmpeg<span class="w"> </span>-i<span class="w"> </span>callejon.mp4<span class="w"> </span>-vf<span class="w"> </span><span class="s2">"select=eq(n\,10)"</span><span class="w"> </span>-frames:v<span class="w"> </span><span class="m">1</span><span class="w"> </span>calle.png
+python<span class="w"> </span>scripts/efectos/lluvia.py<span class="w"> </span>calle.png<span class="w"> </span>lluvia.mp4<span class="w"> </span>--dura<span class="w"> </span><span class="m">8</span><span class="w"> </span>--inicio<span class="w"> </span><span class="m">2</span>
 </code></pre></div>
-<p><code>--inicio</code> es el segundo en que empieza a llover y <code>--centro</code> elige qué parte del plano horizontal queda en el recorte vertical (0 izquierda, 1 derecha). Script: <a href="https://github.com/gastongv/codigo-y-agentes/blob/main/scripts/efectos/lluvia.py"><code>scripts/efectos/lluvia.py</code></a>.</p>
-<p><strong>Tres capas de gotas.</strong> La profundidad sale de mezclar tamaños y velocidades:</p>
+<p><code>--inicio</code> es el segundo en que empieza a llover. Con <code>--cuadros 90 150</code> saca solo esos cuadros, para probar rápido. La primera vez baja el modelo de profundidad (99 MB). Script: <a href="https://github.com/gastongv/codigo-y-agentes/blob/main/scripts/efectos/lluvia.py"><code>scripts/efectos/lluvia.py</code></a>.</p>
+<p><strong>Primero, la distancia.</strong> <a href="https://github.com/DepthAnything/Depth-Anything-V2">Depth Anything V2</a>, una IA gratuita, estima qué tan lejos está cada píxel. De ahí sale todo lo demás:</p>
 <table>
 <thead>
 <tr>
-<th>Capa</th>
-<th>Gotas</th>
-<th>Velocidad</th>
-<th>Largo</th>
-<th>Desenfoque</th>
+<th>Qué</th>
+<th>Cómo usa la distancia</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Lejos</td>
-<td>2.600</td>
-<td>1.900 px/s</td>
-<td>40 px</td>
-<td>no</td>
+<td>Gotas</td>
+<td>Cada una tiene la suya: cerca es grande y borrosa, lejos es finita. Si hay una pared más cerca, no se dibuja</td>
 </tr>
 <tr>
-<td>Medio</td>
-<td>900</td>
-<td>2.700 px/s</td>
-<td>85 px</td>
-<td>leve</td>
+<td>Bruma</td>
+<td>Tapa más cuanto más lejos</td>
 </tr>
 <tr>
-<td>Cerca</td>
-<td>110</td>
-<td>3.900 px/s</td>
-<td>210 px</td>
-<td>sí</td>
+<td>Piso</td>
+<td>Es el plano donde la distancia crece pareja hacia el horizonte. Solo ahí hay charcos y salpicaduras</td>
+</tr>
+<tr>
+<td>Reflejo</td>
+<td>Cada punto de la pared se espeja respecto de donde esa pared toca el piso</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Cada gota es una línea</strong> que cae y vuelve a entrar por arriba:</p>
-<div class="highlight"><pre><span></span><code><span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">y0</span> <span class="o">+</span> <span class="n">v</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="mi">400</span><span class="p">)</span> <span class="o">-</span> <span class="mi">200</span>
-<span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x0</span> <span class="o">-</span> <span class="n">v</span> <span class="o">*</span> <span class="n">viento_acumulado</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="n">W</span> <span class="o">+</span> <span class="mi">900</span><span class="p">)</span> <span class="o">-</span> <span class="mi">300</span>
-<span class="n">d</span><span class="o">.</span><span class="n">line</span><span class="p">([(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">largo</span> <span class="o">*</span> <span class="n">inclinacion</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">largo</span><span class="p">)],</span> <span class="n">fill</span><span class="o">=</span><span class="n">opacidad</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">ancho</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="n">G</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">][</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">z_gota</span><span class="p">:</span> <span class="k">continue</span>          <span class="c1"># algo la tapa</span>
+<span class="n">reflejo_y</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">y_donde_toca_el_piso</span> <span class="o">-</span> <span class="n">y</span>    <span class="c1"># el espejo</span>
 </code></pre></div>
-<p><strong>La luz convence más que las gotas.</strong> Sin esto, parece un filtro encima: menos color (62 %), más oscuro (40 %), un poco más frío y bruma arriba.</p>
+<p><strong>La luz convence más que las gotas.</strong> Menos color, más oscuro, un poco más frío, y un farol que se enciende y tiembla en el charco.</p>
 <p><strong>El sonido también es código.</strong> Ruido filtrado para el fondo, miles de golpecitos cortos para las gotas y, para el trueno, un chasquido más varios retumbos graves con retardo.</p>
 <table>
 <thead>
@@ -1280,19 +1272,28 @@ python<span class="w"> </span>scripts/efectos/lluvia.py<span class="w"> </span>p
 </thead>
 <tbody>
 <tr>
-<td>La lluvia sonaba a ruido parejo</td>
-<td>Gotas sueltas en tres tamaños y ráfagas</td>
+<td>Rayas blancas iguales en todo el cuadro: se notaba pegado</td>
+<td>Gotas con distancia, que pasan por detrás de las cosas</td>
+</tr>
+<tr>
+<td>Llovía sobre una persona y seguía seca</td>
+<td>Una toma sin personas</td>
+</tr>
+<tr>
+<td>Con sol fuerte quedaban manchas de luz en las paredes</td>
+<td>Una toma con luz pareja: el sol no se puede borrar</td>
+</tr>
+<tr>
+<td>El piso seguía seco</td>
+<td>Piso oscuro, con reflejo y aros</td>
 </tr>
 <tr>
 <td>Las gotas sonaban a burbujas</td>
 <td>Ruido corto en lugar de tonos: una gota no tiene nota</td>
 </tr>
-<tr>
-<td>El trueno tapaba la voz</td>
-<td>La tormenta baja sola cuando alguien habla</td>
-</tr>
 </tbody>
 </table>
+<p><strong>Para otra imagen</strong> hay que ajustar cuatro valores al principio del script: la focal, la altura de la cámara, el punto de fuga y el lugar del farol.</p>
 <h2 id="diez-mil-puntos-que-escriben">Diez mil puntos que escriben<a class="headerlink" href="#diez-mil-puntos-que-escriben" title="Permanent link">&para;</a></h2>
 <div class="galeria">
 <figure>
